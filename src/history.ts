@@ -18,6 +18,10 @@ export function createMatrixHistory() {
       if (!group || group !== lastGroup) past.push({ ...before });
       lastGroup = group;
       future.length = 0;
+      if (equal(past[past.length - 1]!, after)) {
+        past.pop();
+        lastGroup = undefined;
+      }
     },
     undo: (current: Mat2) => travel(past, future, current),
     redo: (current: Mat2) => travel(future, past, current),
