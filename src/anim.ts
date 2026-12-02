@@ -5,7 +5,9 @@ export const easeInOutCubic = (t: number) =>
 
 /** Entry-wise interpolation; good enough for reset and preset moves. */
 export function lerpMat(from: Mat2, to: Mat2, t: number): Mat2 {
-  const k = (x: number, y: number) => x + (y - x) * t;
+  // Opposite signs can overflow y - x even when every frame is finite.
+  const k = (x: number, y: number) => (x < 0) !== (y < 0)
+    ? x * (1 - t) + y * t : x + (y - x) * t;
   return { a: k(from.a, to.a), b: k(from.b, to.b), c: k(from.c, to.c), d: k(from.d, to.d) };
 }
 
