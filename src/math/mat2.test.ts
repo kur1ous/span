@@ -290,6 +290,30 @@ describe('eigen: bookkeeping', () => {
 });
 
 describe('svd', () => {
+  it.each([
+    diag(1, 1), diag(1, -1), m(0, 1, 1, 0), m(0, -1, 1, 0),
+  ])('keeps representable factors finite for large entries in %o', (base) => {
+    const scale = 1e308;
+    const a = m(base.a * scale, base.b * scale, base.c * scale, base.d * scale);
+    const { u, s, v } = svd(a);
+    expect(s.every(Number.isFinite)).toBe(true);
+    expect(s[0] / scale).toBeCloseTo(1, 12);
+    expect(s[1] / scale).toBeCloseTo(1, 12);
+    expectMat(mul(transpose(u), u), IDENTITY);
+    expectMat(mul(transpose(v), v), IDENTITY);
+    const reconstructed = mul(mul(u, diag(s[0], s[1])), transpose(v));
+    expectMat(m(reconstructed.a / scale, reconstructed.b / scale,
+      reconstructed.c / scale, reconstructed.d / scale), base);
+  });
+
+  it.each([
+    diag(1, 1), diag(1, -1), m(0, 1, 1, 0), m(0, -1, 1, 0),
+  ])('preserves subnormal singular values for %o', (base) => {
+    const scale = Number.MIN_VALUE;
+    const a = m(base.a * scale, base.b * scale, base.c * scale, base.d * scale);
+    expect(svd(a).s).toEqual([scale, scale]);
+  });
+
   it('[[3,0],[4,5]] has sigma = 3 sqrt 5 and sqrt 5 (AtA = [[25,20],[20,25]])', () => {
     const { s } = svd(m(3, 0, 4, 5));
     expect(s[0]).toBeCloseTo(3 * Math.sqrt(5), 12);

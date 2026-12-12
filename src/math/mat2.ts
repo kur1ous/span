@@ -215,10 +215,15 @@ export interface Svd {
  * and their angles give the two rotations, so no iteration is needed.
  */
 export function svd(m: Mat2): Svd {
-  const e = (m.a + m.d) / 2;
-  const f = (m.a - m.d) / 2;
-  const g = (m.c + m.b) / 2;
-  const h = (m.c - m.b) / 2;
+  const average = (x: number, y: number) => {
+    const sum = x + y;
+    // Halve first only on overflow; tiny operands can underflow individually.
+    return Number.isFinite(sum) ? sum / 2 : x / 2 + y / 2;
+  };
+  const e = average(m.a, m.d);
+  const f = average(m.a, -m.d);
+  const g = average(m.c, m.b);
+  const h = average(m.c, -m.b);
   const q = Math.hypot(e, h);
   const r = Math.hypot(f, g);
 
